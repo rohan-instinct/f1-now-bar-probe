@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Dark flag glyph for light backgrounds (YELLOW, VSC): white flag has weak contrast there.
+         Colour matches the Now Bar badge assets (#1F1F1F). -->
+    <group android:scaleX="1.75" android:scaleY="1.75" android:translateX="33" android:translateY="33">
+        <path android:fillColor="#FF1F1F1F" android:pathData="M4,3h2v18h-2z M6,4h12l-2,4 2,4h-12z"/>
+    </group>
+</vector>
