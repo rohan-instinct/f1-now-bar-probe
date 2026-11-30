@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#E10600</color>
+    <!-- State launcher-icon backgrounds: exact FlagState.java colours (ARGB alpha FF). -->
+    <color name="ic_launcher_background_green">#16A34A</color>
+    <color name="ic_launcher_background_yellow">#F5C400</color>
+    <color name="ic_launcher_background_vsc">#EAB308</color>
+    <color name="ic_launcher_background_sc">#F97316</color>
+    <color name="ic_launcher_background_red">#DC2626</color>
+    <color name="ic_launcher_background_chequered">#4B5563</color>
 </resources>
