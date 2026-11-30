@@ -52,7 +52,7 @@ public final class ProbeDiagnostics {
         }
         if (Build.VERSION.SDK_INT >= 36) {
             r.append("  canPostPromotedNotifications: ").append(nm.canPostPromotedNotifications())
-             .append("   <- the per-app \"Live updates\" setting\n");
+             .append("   <- as reported by the system (cause not established)\n");
         } else {
             r.append("  canPostPromotedNotifications: unavailable below Android 16 (API 36)\n");
         }
@@ -97,9 +97,22 @@ public final class ProbeDiagnostics {
                                   : "   <- NOT promoted; it is an ordinary notification").append('\n');
             }
             if (n.extras != null) {
-                r.append("  progress extras present: ").append(n.extras.containsKey(Notification.EXTRA_PROGRESS)).append('\n');
+                String tmpl = n.extras.getString(Notification.EXTRA_TEMPLATE);
+                r.append("  style template: ").append(tmpl == null ? "none" : tmpl).append('\n');
+                r.append("  ProgressStyle in use: ")
+                 .append(tmpl != null && tmpl.endsWith("ProgressStyle")).append('\n');
+                r.append("  legacy EXTRA_PROGRESS present (separate from ProgressStyle): ")
+                 .append(n.extras.containsKey(Notification.EXTRA_PROGRESS)).append('\n');
             }
+            r.append("  small icon present: ").append(n.getSmallIcon() != null)
+             .append(", large icon present: ").append(n.getLargeIcon() != null).append('\n');
         }
+        r.append("\nICONS (state-coloured icons, experimental)\n");
+        r.append("  toggle: ").append(ProbeConfig.dynamicIcons(ctx) ? "ON" : "OFF").append('\n');
+        r.append("  enabled launcher alias: ").append(IconSwitcher.enabledAlias(ctx)).append('\n');
+        r.append("  last switch result: ").append(IconSwitcher.lastResult(ctx)).append('\n');
+        r.append("  Note: a changed launcher icon does not prove the Now Bar badge changed; check the lock screen.\n");
+
         r.append("\nThe Now Bar itself can only be confirmed by looking at the lock screen / AOD;")
          .append(" this report cannot see it.\n");
         return r.toString();
