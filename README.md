@@ -42,20 +42,38 @@ bridge app installed/enabled and no system modifications.
 
 ## Platform notes (as of Nov 2026, with sources)
 
-- Android 16 QPR1 (API 36.1): standard Live Updates (promoted ongoing notifications) are a
-  public API. Verified constants in the API 36.1 android.jar: `POST_PROMOTED_NOTIFICATIONS`,
-  `EXTRA_REQUEST_PROMOTED_ONGOING`, `FLAG_PROMOTED_ONGOING`, `hasPromotableCharacteristics()`,
-  `canPostPromotedNotifications()`, `Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS`.
+- Android 16: standard Live Updates (promoted ongoing notifications) are a public API.
+  Checked against the SDK jars: `canPostPromotedNotifications()`, `hasPromotableCharacteristics()`,
+  `FLAG_PROMOTED_ONGOING`, `setShortCriticalText` and `Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS`
+  exist in both the API 36 and 36.1 jars; only the `POST_PROMOTED_NOTIFICATIONS` constant is 36.1-only.
   Docs: https://developer.android.com/develop/ui/views/notifications/live-update
-- Samsung One UI 8: routes promoted Live Updates into the Now Bar. Some builds reportedly
-  gate third-party Live Updates behind a developer option.
-  https://www.androidauthority.com/one-ui-8-live-updates-support-3573794/
+- Observed on one device (Galaxy S22, One UI 8, this probe, no bridge app active):
+  `canPostPromotedNotifications()` returned false, and the app's notification page had no Live updates
+  toggle. After the user turned on the Samsung developer option "Live notifications for all apps",
+  the probe's notification showed as a status-bar chip and in the Now Bar. The compact Now Bar card
+  truncated the title after the second driver. This is one device; it does not show behaviour on other
+  Samsung phones or One UI versions, and the cause of the `false` value is not established.
+  Community source for the option (not Samsung documentation): https://github.com/nsh07/Tomato/issues/77
+- Samsung One UI 8: Samsung apps get Now Bar support by default; third-party behaviour may depend on
+  that developer option. https://www.androidauthority.com/one-ui-8-live-updates-support-3573794/
 - Samsung One UI 7 (Android 15): third-party Now Bar requires Samsung's allowlist; there is
   no legitimate public path, and this probe does not attempt one.
 - Other OEMs (Xiaomi, vivo, HONOR): island surfaces are approval/push-channel programs, out
   of scope for this probe.
 
 Data: OpenF1 free historical API (unofficial, not affiliated with Formula 1). No live data.
+
+## Dynamic icons (v0.1.1, experimental, default OFF)
+
+An in-app toggle (default OFF) switches the launcher icon and the Now Bar large icon with the race
+flag state. The launcher icon changes by enabling one of 7 activity-aliases (`.MainActivity` is the
+default and fallback). Some launchers may move or drop the home-screen shortcut when the alias
+changes; Stop and toggle OFF restore the default icon. This is not the same mechanism as any other
+app's icon change. Whether the Now Bar badge or the launcher updates is a device experiment.
+The Now Bar badge is rasterized from the same adaptive-icon resources (falls back to the same resource as an Icon);
+neither was visually checked on a device.
+Known limits: if the process is killed, the last colour can stay until the next start or toggle OFF.
+The CHEQUERED icon after a finished race is deliberate (Stop restores the default).
 
 ## Build
 
@@ -70,4 +88,5 @@ javac -cp test/json.jar -d out/jv src/dev/instinct/f1nowbar/probe/{ReplayEngine,
 java -cp test/json.jar:out/jv ReplayTest test/data 5
 java -cp out/jv ChipTextTest
 ```
+Also `test/ProbeExtrasTest.java` (needs the android.jar on the classpath and the generated R).
 (json.jar: org.json:json:20240303)
