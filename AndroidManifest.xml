@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="dev.instinct.f1nowbar.probe"
-    android:versionCode="2"
-    android:versionName="0.1.1-probe">
+    android:versionCode="3"
+    android:versionName="0.1.2-probe">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -11,8 +11,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <application android:label="F1 Now Bar Probe (exp)" android:icon="@mipmap/ic_launcher" android:allowBackup="false">
         <!-- Real activity (renamed from MainActivity in 0.1.1-probe). No launcher filter: the
-             launcher entry points are the activity-aliases below. Integrator track owns the
-             Java rename MainActivity -> MainScreen and the ReplayService intent reference. -->
+             launcher entry points are the activity-aliases below. -->
         <activity android:name=".MainScreen" android:exported="false" />
         <!-- Default launcher entry. Keeps the original component name .MainActivity so existing
              home-screen shortcuts keep working across the 0.1.0 -> 0.1.1 upgrade. Enabled by
@@ -28,7 +27,7 @@
         </activity-alias>
         <!-- Race-state launcher icons, one per FlagState, all disabled by default. The switcher
              enables exactly one of these (and disables the rest plus .MainActivity) while
-             state-coloured icons are on. Component names are the track-1/track-2 interface. -->
+             state-coloured icons are on. Component names must match IconSwitcher. -->
         <activity-alias android:name=".LauncherGreen"
             android:targetActivity=".MainScreen"
             android:enabled="false"
