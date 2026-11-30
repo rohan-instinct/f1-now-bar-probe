@@ -35,6 +35,39 @@ public class ReplayService extends Service {
     private FlagState forced;
     private String status = "";
     private int ticks = 0;
+    // Launcher-icon coalescing: the latest requested flag state wins; one apply per ICON_DELAY_MS window.
+    // The runnable reads the latest request at run time, so a state can never be stranded.
+    private static final long ICON_DELAY_MS = 2000;
+    private FlagState iconRequested;
+    private FlagState iconApplied;   // last state handed to IconSwitcher by this service instance
+    private boolean iconScheduled;
+    private final Runnable applyIcon = new Runnable() {
+        @Override public void run() {
+            iconScheduled = false;
+            if (ProbeConfig.dynamicIcons(ReplayService.this)) {
+                iconApplied = iconRequested;
+                IconSwitcher.apply(ReplayService.this, iconRequested);
+            }
+        }
+    };
+    private void requestIcon(FlagState f) {
+        if (!ProbeConfig.dynamicIcons(this)) return;
+        if (f == iconApplied && !iconScheduled) return;   // already showing this state
+        if (f == iconRequested && iconScheduled) return;
+        iconRequested = f;
+        if (!iconScheduled) {
+            iconScheduled = true;
+            main.postDelayed(applyIcon, ICON_DELAY_MS);
+        }
+    }
+    /** Immediate, ignoring any coalescing: cancels a pending apply and restores the default launcher icon. */
+    private void restoreIconNow() {
+        main.removeCallbacks(applyIcon);
+        iconScheduled = false;
+        iconRequested = null;
+        iconApplied = null;
+        IconSwitcher.restoreDefault(this);
+    }
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             ReplayEngine e = engine;
@@ -60,6 +93,11 @@ public class ReplayService extends Service {
 
     @Override public void onDestroy() {
         main.removeCallbacks(tick);
+        main.removeCallbacks(applyIcon);
+        iconScheduled = false;
+        // A finished replay leaves its CHEQUERED icon on purpose (live == false); any other teardown
+        // restores the default launcher icon immediately.
+        if (live) IconSwitcher.restoreDefault(this);
         super.onDestroy();
     }
 
@@ -69,6 +107,7 @@ public class ReplayService extends Service {
             gen++; main.removeCallbacks(tick); engine = null;
             forced = null; status = "";
             current = null; live = false; loading = false;
+            restoreIconNow();
             stopForeground(STOP_FOREGROUND_REMOVE); stopSelf();
             return START_NOT_STICKY;
         }
@@ -76,6 +115,12 @@ public class ReplayService extends Service {
             // A ProbeConfig value changed (chip mode or Samsung extras toggle): the notifier reads
             // both fresh on every build, so just re-post what is on screen. No restart of the replay,
             // no reload of race data.
+            if (!ProbeConfig.dynamicIcons(this)) {
+                restoreIconNow();           // toggle switched OFF: back to the static icon at once
+            } else if (current != null) {
+                iconRequested = null; iconApplied = null;   // toggle ON: re-evaluate the current state
+                requestIcon(current.flag);
+            }
             if (current != null) {
                 lastPosted = null; // force a post even though the snapshot itself is unchanged
                 if (live) {
@@ -93,6 +138,7 @@ public class ReplayService extends Service {
             forced = f == null || f.isEmpty() ? null : FlagState.valueOf(f);
             if (engine == null) {
                 if (forced == null) {
+                    restoreIconNow();
                     stopForeground(STOP_FOREGROUND_REMOVE); stopSelf();
                     return START_NOT_STICKY;
                 }
@@ -159,6 +205,14 @@ public class ReplayService extends Service {
         current = snap;
         live = false;
         getSystemService(NotificationManager.class).notify(ID, n);
+        // Finished replay: show CHEQUERED on the launcher icon right away (no coalescing delay), and it
+        // stays until the next start or Stop. live == false keeps onDestroy from undoing it.
+        if (ProbeConfig.dynamicIcons(this)) {
+            main.removeCallbacks(applyIcon);
+            iconScheduled = false;
+            iconApplied = FlagState.CHEQUERED;
+            IconSwitcher.apply(this, FlagState.CHEQUERED);
+        }
         stopForeground(STOP_FOREGROUND_DETACH);
         stopSelf();
     }
@@ -179,11 +233,12 @@ public class ReplayService extends Service {
         if (s.equals(lastPosted) && status.isEmpty()) return;
         lastPosted = s;
         getSystemService(NotificationManager.class).notify(ID, build(s, status, true));
+        requestIcon(s.flag);
     }
 
     private Notification build(Snapshot s, String note, boolean ongoing) {
         createChannel();
-        Intent open = new Intent(this, MainActivity.class);
+        Intent open = new Intent(this, MainScreen.class);
         PendingIntent pi = PendingIntent.getActivity(this, REQ_OPEN, open, PendingIntent.FLAG_IMMUTABLE);
         Intent stop = new Intent(this, ReplayService.class).setAction(ACTION_STOP);
         PendingIntent stopPi = PendingIntent.getService(this, REQ_STOP, stop,
