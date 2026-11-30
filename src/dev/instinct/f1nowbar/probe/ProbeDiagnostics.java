@@ -107,11 +107,11 @@ public final class ProbeDiagnostics {
             r.append("  small icon present: ").append(n.getSmallIcon() != null)
              .append(", large icon present: ").append(n.getLargeIcon() != null).append('\n');
         }
-        r.append("\nICONS (state-coloured icons, experimental)\n");
+        r.append("\nICONS (launcher icon, experimental)\n");
         r.append("  toggle: ").append(ProbeConfig.dynamicIcons(ctx) ? "ON" : "OFF").append('\n');
         r.append("  enabled launcher alias: ").append(IconSwitcher.enabledAlias(ctx)).append('\n');
         r.append("  last switch result: ").append(IconSwitcher.lastResult(ctx)).append('\n');
-        r.append("  Note: a changed launcher icon does not prove the Now Bar badge changed; check the lock screen.\n");
+        r.append("  Note: the Now Bar left badge did not follow this toggle in testing; no extra large icon is posted (large icon present above should read false).\n");
 
         r.append("\nThe Now Bar itself can only be confirmed by looking at the lock screen / AOD;")
          .append(" this report cannot see it.\n");
