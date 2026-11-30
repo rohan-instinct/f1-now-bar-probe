@@ -41,6 +41,30 @@ public final class ProbeConfig {
         prefs(ctx).edit().putString(KEY_MODE, (m == null ? NowBarMode.BAR : m).name()).apply();
     }
 
+    private static final String KEY_DYNAMIC_ICONS = "dynamic_icons";
+    private static final String KEY_ICON_RESULT = "icon_last_result";
+
+    /**
+     * State-coloured launcher icon and Now Bar badge (experimental). Default OFF: with it off nothing is
+     * ever disabled, no large icon is posted, and behaviour matches 0.1.0.
+     */
+    public static boolean dynamicIcons(Context ctx) {
+        return prefs(ctx).getBoolean(KEY_DYNAMIC_ICONS, false);
+    }
+
+    public static void setDynamicIcons(Context ctx, boolean on) {
+        prefs(ctx).edit().putBoolean(KEY_DYNAMIC_ICONS, on).apply();
+    }
+
+    /** Last launcher-icon switch outcome, for diagnostics. Owned and written by IconSwitcher. */
+    public static String iconLastResult(Context ctx) {
+        return prefs(ctx).getString(KEY_ICON_RESULT, "none yet");
+    }
+
+    public static void setIconLastResult(Context ctx, String result) {
+        prefs(ctx).edit().putString(KEY_ICON_RESULT, result).apply();
+    }
+
     private static SharedPreferences prefs(Context ctx) {
         return ctx.getApplicationContext().getSharedPreferences(PREF_FILE, Context.MODE_PRIVATE);
     }
