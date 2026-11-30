@@ -63,20 +63,16 @@ bridge app installed/enabled and no system modifications.
 
 Data: OpenF1 free historical API (unofficial, not affiliated with Formula 1). No live data.
 
-## Dynamic launcher icon (v0.1.2, experimental, default OFF)
+## Launcher icon (v0.1.3)
 
-An in-app toggle (default OFF) switches the launcher icon with the race flag state, by enabling one of 7
-activity-aliases (`.MainActivity` is the default and fallback). Some launchers may move or drop the
-home-screen shortcut when the alias changes; Stop and toggle OFF restore the default icon. This is not the
-same mechanism as any other app's icon change.
+The app has one static launcher icon: a white chequered flag on a blue (#1976D2) background. It is one of
+three matching icons (original app red, this probe blue, LiveBridge-based app green) so the apps can be told
+apart on one phone. The experimental dynamic home-screen icon colour of v0.1.1/0.1.2 was removed (aliases,
+toggle, tests). A small receiver runs once after an update and re-enables the `.MainActivity` launcher entry,
+in case an older version left it disabled.
 
-What was observed (one Galaxy S22, One UI 8, v0.1.1): the home-screen icon colour changed with the state.
-The Now Bar's left badge stayed the static red app icon. v0.1.1 also posted a state-coloured large icon,
-which Samsung drew as a separate image on the right of the card; v0.1.2 removes it. The left badge is most
-likely the fixed application icon, but that is an inference from one screenshot, not confirmed, and no
-Samsung source was found. No supported way was found to change it at runtime. Known limit: if the process
-is killed, the last colour can stay until the next start or toggle OFF; a finished race keeps the
-chequered icon on purpose until Stop.
+Earlier observation (one Galaxy S22, One UI 8, v0.1.1): the Now Bar left badge stayed the static app icon
+while the launcher icon changed. That is not something this version tests.
 
 ## Build
 
