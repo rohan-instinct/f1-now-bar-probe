@@ -83,10 +83,24 @@ platform `android-36.1`. Generates a local `probe.keystore` (not committed) and 
 
 ## Tests
 
+The JVM tests need `org.json:json:20240303` (not vendored here). Fetch it and check the hash:
+
+```
+mkdir -p test && curl -L -o test/json.jar https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
+sha256sum test/json.jar   # 3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed
+```
+
 ```
 javac -cp test/json.jar -d out/jv src/dev/instinct/f1nowbar/probe/{ReplayEngine,OpenF1,Snapshot,FlagState,Demo,ChipText,NowBarMode}.java test/ReplayTest.java test/ChipTextTest.java
 java -cp test/json.jar:out/jv ReplayTest test/data 5
 java -cp out/jv ChipTextTest
 ```
-Also `test/ProbeExtrasTest.java` (needs the android.jar on the classpath and the generated R).
-(json.jar: org.json:json:20240303)
+
+`test/ProbeExtrasTest.java` and the icon alias mapping check also compile against the Android SDK jar
+(android-36.1) and the generated `R.java` from `build.sh` (`out/gen`). The alias mapping test is
+not in the repo; it only asserts that `IconSwitcher.aliasFor` returns six distinct state aliases and
+`.MainActivity` for null.
+
+Reproducibility: the source in this repo and in the release source archive was built and tested by the
+author only. A rebuild with another key gives a different signature. The release APK's cert is
+fdc743ab42e11565d74b31c91ae04ae77291daea001ee3ed3b9bec70bb98ed4b.
