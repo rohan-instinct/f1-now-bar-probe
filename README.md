@@ -63,17 +63,20 @@ bridge app installed/enabled and no system modifications.
 
 Data: OpenF1 free historical API (unofficial, not affiliated with Formula 1). No live data.
 
-## Dynamic icons (v0.1.1, experimental, default OFF)
+## Dynamic launcher icon (v0.1.2, experimental, default OFF)
 
-An in-app toggle (default OFF) switches the launcher icon and the Now Bar large icon with the race
-flag state. The launcher icon changes by enabling one of 7 activity-aliases (`.MainActivity` is the
-default and fallback). Some launchers may move or drop the home-screen shortcut when the alias
-changes; Stop and toggle OFF restore the default icon. This is not the same mechanism as any other
-app's icon change. Whether the Now Bar badge or the launcher updates is a device experiment.
-The Now Bar badge is rasterized from the same adaptive-icon resources (falls back to the same resource as an Icon);
-neither was visually checked on a device.
-Known limits: if the process is killed, the last colour can stay until the next start or toggle OFF.
-The CHEQUERED icon after a finished race is deliberate (Stop restores the default).
+An in-app toggle (default OFF) switches the launcher icon with the race flag state, by enabling one of 7
+activity-aliases (`.MainActivity` is the default and fallback). Some launchers may move or drop the
+home-screen shortcut when the alias changes; Stop and toggle OFF restore the default icon. This is not the
+same mechanism as any other app's icon change.
+
+What was observed (one Galaxy S22, One UI 8, v0.1.1): the home-screen icon colour changed with the state.
+The Now Bar's left badge stayed the static red app icon. v0.1.1 also posted a state-coloured large icon,
+which Samsung drew as a separate image on the right of the card; v0.1.2 removes it. The left badge is most
+likely the fixed application icon, but that is an inference from one screenshot, not confirmed, and no
+Samsung source was found. No supported way was found to change it at runtime. Known limit: if the process
+is killed, the last colour can stay until the next start or toggle OFF; a finished race keeps the
+chequered icon on purpose until Stop.
 
 ## Build
 
