@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="dev.instinct.f1nowbar.probe"
-    android:versionCode="1"
-    android:versionName="0.1.0-probe">
+    android:versionCode="2"
+    android:versionName="0.1.1-probe">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -10,12 +10,85 @@
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <application android:label="F1 Now Bar Probe (exp)" android:icon="@mipmap/ic_launcher" android:allowBackup="false">
-        <activity android:name=".MainActivity" android:exported="true">
+        <!-- Real activity (renamed from MainActivity in 0.1.1-probe). No launcher filter: the
+             launcher entry points are the activity-aliases below. Integrator track owns the
+             Java rename MainActivity -> MainScreen and the ReplayService intent reference. -->
+        <activity android:name=".MainScreen" android:exported="false" />
+        <!-- Default launcher entry. Keeps the original component name .MainActivity so existing
+             home-screen shortcuts keep working across the 0.1.0 -> 0.1.1 upgrade. Enabled by
+             default; the dynamic-icon switcher disables it only while a state alias is active. -->
+        <activity-alias android:name=".MainActivity"
+            android:targetActivity=".MainScreen"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <!-- Race-state launcher icons, one per FlagState, all disabled by default. The switcher
+             enables exactly one of these (and disables the rest plus .MainActivity) while
+             state-coloured icons are on. Component names are the track-1/track-2 interface. -->
+        <activity-alias android:name=".LauncherGreen"
+            android:targetActivity=".MainScreen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_green">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherYellow"
+            android:targetActivity=".MainScreen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_yellow">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherVsc"
+            android:targetActivity=".MainScreen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_vsc">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherSc"
+            android:targetActivity=".MainScreen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_sc">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherRed"
+            android:targetActivity=".MainScreen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_red">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherChequered"
+            android:targetActivity=".MainScreen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_chequered">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <service android:name=".ReplayService" android:exported="false"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
