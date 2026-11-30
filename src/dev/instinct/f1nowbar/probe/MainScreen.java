@@ -146,19 +146,6 @@ public class MainScreen extends Activity {
         });
         add(root, extras);
 
-        final CheckBox dyn = new CheckBox(this);
-        dyn.setText("Home-screen icon colour (experimental, default off): the launcher icon changes colour with the race state (green, yellow, VSC, safety car, red, finished). The Now Bar left badge did not change in testing, and no supported way to change it was found. The launcher may refresh late, flicker, or move or drop this app's home-screen shortcut when it switches. Turn this off to restore the normal icon; the launcher may take a moment to show it.");
-        dyn.setChecked(ProbeConfig.dynamicIcons(this));
-        dyn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                ProbeConfig.setDynamicIcons(MainScreen.this, dyn.isChecked());
-                if (!dyn.isChecked()) IconSwitcher.restoreDefault(MainScreen.this);   // immediate, no service needed
-                configChanged();
-                refreshDiagnostics();
-            }
-        });
-        add(root, dyn);
-
         Button start = button("Start replay");
         start.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
