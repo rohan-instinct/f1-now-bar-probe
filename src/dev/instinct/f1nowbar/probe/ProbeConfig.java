@@ -45,8 +45,9 @@ public final class ProbeConfig {
     private static final String KEY_ICON_RESULT = "icon_last_result";
 
     /**
-     * State-coloured launcher icon and Now Bar badge (experimental). Default OFF: with it off nothing is
-     * ever disabled, no large icon is posted, and behaviour matches 0.1.0.
+     * State-coloured launcher icon (experimental). Default OFF: with it off nothing is ever disabled and
+     * behaviour matches 0.1.0. The Now Bar badge is not controlled by this setting (no large icon is posted).
+     * Key and default are unchanged since 0.1.1, so an existing user setting is preserved on upgrade.
      */
     public static boolean dynamicIcons(Context ctx) {
         return prefs(ctx).getBoolean(KEY_DYNAMIC_ICONS, false);
