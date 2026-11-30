@@ -55,8 +55,6 @@ final class LiveUpdateNotifier {
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setCategory(Notification.CATEGORY_STATUS)
                 .setContentIntent(open);
-        // State-coloured badge (experimental, default OFF). setSmallIcon stays the monochrome ic_f1.
-        if (ProbeConfig.dynamicIcons(ctx) && s.flag != null) b.setLargeIcon(IconFactory.badge(ctx, s.flag));
         if (ongoing && stop != null) b.addAction(new Notification.Action.Builder(null, "Stop", stop).build());
         boolean haveTotal = s.totalLaps > 0 && s.lap > 0;
         if (!text && haveTotal) {
